@@ -49,6 +49,8 @@ BSF = $(IVF:=.bsf)
 
 all: $(IVF) $(OBU) $(AV1C) $(BSF)
 
+.PHONY: all check clean
+
 
 av1.420.8bit.ivf:
 	ffmpeg -y $(SRC) $(AOM) -pix_fmt yuv420p -f ivf $@
@@ -193,6 +195,12 @@ av1.420.8bit.bt709.obu: av1.420.8bit.bt709.ivf
 
 %.ivf.bsf: %.ivf
 	ffmpeg -i $^ -c:v copy -bsf:v trace_headers -f null - > $@ 2>&1
+
+# cross-check the av1obu dump of every stream against its trace
+AV1OBU ?= ../build/tools/av1obu
+
+check: $(BSF)
+	./check_trace.py --av1obu $(AV1OBU) $(IVF)
 
 clean:
 	\rm -f $(IVF) $(OBU) $(AV1C) $(BSF)
