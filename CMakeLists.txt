@@ -154,6 +154,7 @@ endif()
 
 # Recurse into source code subdirectories.
 add_subdirectory(src)
+add_subdirectory(tools)
 option(BUILD_AV1_TESTS "Build av1 gtests" ON)
 if(BUILD_AV1_TESTS)
   enable_testing()
@@ -169,6 +170,9 @@ include(GNUInstallDirs)
 install(TARGETS av1obu
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
+install(TARGETS av1obu-bin
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 install(DIRECTORY include/
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/av1obu
