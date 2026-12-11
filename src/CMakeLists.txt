@@ -16,6 +16,7 @@ add_library(av1obu
     av1_obu_header_parser.cc
     av1_timing_info_parser.cc
     av1_decoder_model_info_parser.cc
+    av1_color_config_parser.cc
 )
 
 target_include_directories(av1obu PUBLIC ../include/)
