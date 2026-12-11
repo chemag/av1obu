@@ -17,3 +17,4 @@ endfunction()
 
 add_av1obu_test(av1_common_unittest)
 add_av1obu_test(av1_obu_header_parser_unittest)
+add_av1obu_test(av1_timing_info_parser_unittest)
