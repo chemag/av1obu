@@ -50,6 +50,9 @@ class Av1BitstreamParserState {
   std::array<uint32_t, kNumRefFrames> RefRenderHeight = {};
   std::array<uint32_t, kNumRefFrames> RefMiCols = {};
   std::array<uint32_t, kNumRefFrames> RefMiRows = {};
+  // OrderHints[LAST_FRAME..ALTREF_FRAME] of the last frame (Section
+  // 5.9.2): an intra-only frame keeps (and saves) the previous values
+  std::array<uint32_t, kTotalRefsPerFrame> OrderHints = {};
   // SavedOrderHints[i][LAST_FRAME..ALTREF_FRAME]
   std::array<std::array<uint32_t, kTotalRefsPerFrame>, kNumRefFrames>
       SavedOrderHints = {};

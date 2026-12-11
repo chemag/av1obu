@@ -85,16 +85,13 @@ std::unique_ptr<Av1ObuParser::ObuState> Av1ObuParser::ParseObu(
     }
 
     case OBU_FRAME_HEADER:
-    case OBU_REDUNDANT_FRAME_HEADER:
     case OBU_FRAME: {
-      // frame_obu() starts with frame_header_obu(). A redundant frame header
-      // is a bit-exact copy of the frame header (frame_header_copy()).
-      const Av1SequenceHeaderParser::SequenceHeaderState* sequence_header =
-          (bitstream_parser_state != nullptr)
-              ? bitstream_parser_state->sequence_header.get()
-              : nullptr;
-      obu->frame_header = Av1FrameHeaderParser::ParseFrameHeader(
-          &payload_bit_buffer, sequence_header);
+      // frame_obu() starts with frame_header_obu()
+      if (bitstream_parser_state != nullptr) {
+        obu->frame_header = Av1FrameHeaderParser::ParseFrameHeader(
+            &payload_bit_buffer, bitstream_parser_state,
+            obu->obu_header->temporal_id, obu->obu_header->spatial_id);
+      }
       obu->payload_parsed = (obu->frame_header != nullptr);
       break;
     }
@@ -108,6 +105,8 @@ std::unique_ptr<Av1ObuParser::ObuState> Av1ObuParser::ParseObu(
       // temporal_delimiter_obu(): empty
     case OBU_PADDING:
       // padding_obu(): obu_padding_length bytes, to be ignored
+    case OBU_REDUNDANT_FRAME_HEADER:
+      // frame_header_copy(): not checked (yet)
     case OBU_TILE_GROUP:
     case OBU_TILE_LIST:
       // tile data: not parsed, as h264nal/h265nal do not parse slice data
