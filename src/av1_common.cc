@@ -8,6 +8,7 @@
 #include <stdio.h>
 
 #include <atomic>
+#include <cinttypes>
 #include <cstdint>
 #include <string>
 
@@ -162,6 +163,126 @@ bool ReadUvlc(BitBuffer* bit_buffer, uint32_t& value) noexcept {
   return true;
 }
 
+bool ReadF(BitBuffer* bit_buffer, size_t n, uint32_t& value) noexcept {
+  if (n == 0) {
+    value = 0;
+    return true;
+  }
+  return bit_buffer->ReadBits(n, value);
+}
+
+// Section 4.10.6 ("su(n)").
+bool ReadSu(BitBuffer* bit_buffer, size_t n, int32_t& value) noexcept {
+  if (n == 0 || n > 32) {
+    return false;
+  }
+  uint32_t bits;
+  if (!bit_buffer->ReadBits(n, bits)) {
+    return false;
+  }
+  // value = f(n); signMask = 1 << (n - 1);
+  // if (value & signMask) value = value - 2 * signMask
+  int64_t sign_mask = static_cast<int64_t>(1) << (n - 1);
+  int64_t svalue = static_cast<int64_t>(bits);
+  if (svalue & sign_mask) {
+    svalue -= 2 * sign_mask;
+  }
+  value = static_cast<int32_t>(svalue);
+  return true;
+}
+
+// Section 4.10.7 ("ns(n)").
+bool ReadNs(BitBuffer* bit_buffer, uint32_t n, uint32_t& value) noexcept {
+  if (n == 0) {
+    return false;
+  }
+  // w = FloorLog2(n) + 1; m = (1 << w) - n
+  uint32_t w = FloorLog2(n) + 1;
+  uint64_t m = (static_cast<uint64_t>(1) << w) - n;
+  // v  f(w - 1)
+  uint32_t v;
+  if (!ReadF(bit_buffer, w - 1, v)) {
+    return false;
+  }
+  if (v < m) {
+    value = v;
+    return true;
+  }
+  // extra_bit  f(1)
+  uint32_t extra_bit;
+  if (!bit_buffer->ReadBits(1, extra_bit)) {
+    return false;
+  }
+  value =
+      static_cast<uint32_t>((static_cast<uint64_t>(v) << 1) - m + extra_bit);
+  return true;
+}
+
+// Section 4.10.4 ("le(n)").
+bool ReadLe(BitBuffer* bit_buffer, size_t n, uint64_t& value) noexcept {
+  if (n == 0 || n > 8) {
+    return false;
+  }
+  value = 0;
+  for (size_t i = 0; i < n; i++) {
+    // byte  f(8)
+    uint32_t byte;
+    if (!bit_buffer->ReadBits(8, byte)) {
+      return false;
+    }
+    value |= static_cast<uint64_t>(byte) << (i * 8);
+  }
+  return true;
+}
+
+// Section 4.7: "FloorLog2( x ): [...] x is greater than 0"
+uint32_t FloorLog2(uint32_t x) noexcept {
+  uint32_t s = 0;
+  while (x > 1) {
+    x >>= 1;
+    s++;
+  }
+  return s;
+}
+
+// Section 5.9.16: tile_log2( blkSize, target ) {
+//   for ( k = 0; ( blkSize << k ) < target; k++ ) { }
+//   return k
+// }
+uint32_t TileLog2(uint32_t blk_size, uint32_t target) noexcept {
+  uint32_t k = 0;
+  // the shift is done in 64 bits, and k capped, so that a bitstream-chosen
+  // target cannot overflow it
+  while (k < 32 && (static_cast<uint64_t>(blk_size) << k) < target) {
+    k++;
+  }
+  return k;
+}
+
+GmParamsArray GetDefaultGmParams() noexcept {
+  GmParamsArray gm_params;
+  for (auto& params : gm_params) {
+    for (uint32_t i = 0; i < kNumGmParams; i++) {
+      // ( i % 3 == 2 ) ? 1 << WARPEDMODEL_PREC_BITS : 0
+      params[i] = (i % 3 == 2) ? (1 << kWarpedModelPrecBits) : 0;
+    }
+  }
+  return gm_params;
+}
+
+LoopFilterRefDeltasArray GetDefaultLoopFilterRefDeltas() noexcept {
+  LoopFilterRefDeltasArray deltas;
+  deltas[INTRA_FRAME] = 1;
+  deltas[LAST_FRAME] = 0;
+  deltas[LAST2_FRAME] = 0;
+  deltas[LAST3_FRAME] = 0;
+  deltas[BWDREF_FRAME] = 0;
+  deltas[GOLDEN_FRAME] = -1;
+  deltas[ALTREF_FRAME] = -1;
+  deltas[ALTREF2_FRAME] = -1;
+  return deltas;
+}
+
 bool byte_aligned(BitBuffer* bit_buffer) noexcept {
   size_t out_byte_offset, out_bit_offset;
   bit_buffer->GetCurrentOffset(&out_byte_offset, &out_bit_offset);
@@ -172,6 +293,23 @@ size_t get_current_offset(BitBuffer* bit_buffer) noexcept {
   size_t out_byte_offset, out_bit_offset;
   bit_buffer->GetCurrentOffset(&out_byte_offset, &out_bit_offset);
   return out_byte_offset + ((out_bit_offset == 0) ? 0 : 1);
+}
+
+bool byte_alignment(BitBuffer* bit_buffer) noexcept {
+  while (!byte_aligned(bit_buffer)) {
+    // zero_bit  f(1)
+    uint32_t zero_bit;
+    if (!bit_buffer->ReadBits(1, zero_bit)) {
+      return false;
+    }
+    if (zero_bit != 0) {
+#ifdef FPRINT_ERRORS
+      fprintf(stderr, "invalid byte_alignment(): non-zero bit\n");
+#endif  // FPRINT_ERRORS
+      return false;
+    }
+  }
+  return true;
 }
 
 #if defined(FDUMP_DEFINE)
@@ -197,6 +335,26 @@ void fdump_unimplemented(FILE* outfp, const char* structure) {
   // note that this goes to outfp, not to stderr: a dump of a bitstream we
   // do not fully support is still a dump, not an error
   fprintf(outfp, "%s { unimplemented }", structure);
+}
+
+void fdump_uint32_array(FILE* outfp, int indent_level, const char* name,
+                        const uint32_t* values, size_t num_values) {
+  fdump_indent_level(outfp, indent_level);
+  fprintf(outfp, "%s {", name);
+  for (size_t i = 0; i < num_values; i++) {
+    fprintf(outfp, " %" PRIu32, values[i]);
+  }
+  fprintf(outfp, " }");
+}
+
+void fdump_int32_array(FILE* outfp, int indent_level, const char* name,
+                       const int32_t* values, size_t num_values) {
+  fdump_indent_level(outfp, indent_level);
+  fprintf(outfp, "%s {", name);
+  for (size_t i = 0; i < num_values; i++) {
+    fprintf(outfp, " %" PRId32, values[i]);
+  }
+  fprintf(outfp, " }");
 }
 #endif  // FDUMP_DEFINE
 

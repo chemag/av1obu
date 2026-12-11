@@ -113,4 +113,136 @@ TEST_F(Av1CommonTest, TestToString) {
   EXPECT_EQ("max", SeqLevelIdxToString(31));
 }
 
+TEST_F(Av1CommonTest, TestReadF) {
+  const uint8_t buffer[] = {0xa5};
+  BitBuffer bit_buffer(buffer, arraysize(buffer));
+  uint32_t value = 1;
+  // f(0) reads nothing
+  EXPECT_TRUE(ReadF(&bit_buffer, 0, value));
+  EXPECT_EQ(0, value);
+  EXPECT_EQ(8, bit_buffer.RemainingBitCount());
+  EXPECT_TRUE(ReadF(&bit_buffer, 3, value));
+  EXPECT_EQ(5, value);
+  EXPECT_TRUE(ReadF(&bit_buffer, 5, value));
+  EXPECT_EQ(5, value);
+  EXPECT_FALSE(ReadF(&bit_buffer, 1, value));
+}
+
+TEST_F(Av1CommonTest, TestReadSu) {
+  // su(7): 0000011 (3) | 1111101 (-3) | 1000000 (-64) | 0111111 (63)
+  const uint8_t buffer[] = {0x07, 0xf6, 0x03, 0xf0};
+  BitBuffer bit_buffer(buffer, arraysize(buffer));
+  int32_t value = 0;
+  EXPECT_TRUE(ReadSu(&bit_buffer, 7, value));
+  EXPECT_EQ(3, value);
+  EXPECT_TRUE(ReadSu(&bit_buffer, 7, value));
+  EXPECT_EQ(-3, value);
+  EXPECT_TRUE(ReadSu(&bit_buffer, 7, value));
+  EXPECT_EQ(-64, value);
+  EXPECT_TRUE(ReadSu(&bit_buffer, 7, value));
+  EXPECT_EQ(63, value);
+  EXPECT_FALSE(ReadSu(&bit_buffer, 7, value));
+}
+
+TEST_F(Av1CommonTest, TestReadNs) {
+  // ns(1): no bits, always 0
+  {
+    const uint8_t buffer[] = {0xff};
+    BitBuffer bit_buffer(buffer, arraysize(buffer));
+    uint32_t value = 1;
+    EXPECT_TRUE(ReadNs(&bit_buffer, 1, value));
+    EXPECT_EQ(0, value);
+    EXPECT_EQ(8, bit_buffer.RemainingBitCount());
+  }
+  // ns(5): w = 3, m = 3: 00 (0) | 10 (2) | 110 (3) | 111 (4)
+  {
+    const uint8_t buffer[] = {0x2d, 0xc0};
+    BitBuffer bit_buffer(buffer, arraysize(buffer));
+    uint32_t value = 0;
+    EXPECT_TRUE(ReadNs(&bit_buffer, 5, value));
+    EXPECT_EQ(0, value);
+    EXPECT_TRUE(ReadNs(&bit_buffer, 5, value));
+    EXPECT_EQ(2, value);
+    EXPECT_TRUE(ReadNs(&bit_buffer, 5, value));
+    EXPECT_EQ(3, value);
+    EXPECT_TRUE(ReadNs(&bit_buffer, 5, value));
+    EXPECT_EQ(4, value);
+  }
+  // ns(4): a power of 2 is a plain f(2)
+  {
+    const uint8_t buffer[] = {0xe4};
+    BitBuffer bit_buffer(buffer, arraysize(buffer));
+    uint32_t value = 0;
+    EXPECT_TRUE(ReadNs(&bit_buffer, 4, value));
+    EXPECT_EQ(3, value);
+    EXPECT_TRUE(ReadNs(&bit_buffer, 4, value));
+    EXPECT_EQ(2, value);
+  }
+  // ns(0) is invalid
+  {
+    const uint8_t buffer[] = {0x00};
+    BitBuffer bit_buffer(buffer, arraysize(buffer));
+    uint32_t value = 0;
+    EXPECT_FALSE(ReadNs(&bit_buffer, 0, value));
+  }
+}
+
+TEST_F(Av1CommonTest, TestReadLe) {
+  const uint8_t buffer[] = {0x34, 0x12, 0x01, 0x02, 0x03};
+  BitBuffer bit_buffer(buffer, arraysize(buffer));
+  uint64_t value = 0;
+  EXPECT_TRUE(ReadLe(&bit_buffer, 2, value));
+  EXPECT_EQ(0x1234, value);
+  EXPECT_TRUE(ReadLe(&bit_buffer, 3, value));
+  EXPECT_EQ(0x030201, value);
+  EXPECT_FALSE(ReadLe(&bit_buffer, 1, value));
+}
+
+TEST_F(Av1CommonTest, TestLog2) {
+  EXPECT_EQ(0, FloorLog2(1));
+  EXPECT_EQ(1, FloorLog2(3));
+  EXPECT_EQ(2, FloorLog2(4));
+  EXPECT_EQ(31, FloorLog2(0xffffffff));
+  // tile_log2(blkSize, target): smallest k such that blkSize << k >= target
+  EXPECT_EQ(0, TileLog2(1, 1));
+  EXPECT_EQ(2, TileLog2(1, 3));
+  EXPECT_EQ(2, TileLog2(1, 4));
+  EXPECT_EQ(0, TileLog2(64, 3));
+  EXPECT_EQ(1, TileLog2(16, 17));
+  EXPECT_EQ(0, TileLog2(1, 0));
+}
+
+TEST_F(Av1CommonTest, TestByteAlignment) {
+  // 3 bits read, then 5 zero bits
+  {
+    const uint8_t buffer[] = {0xa0, 0xff};
+    BitBuffer bit_buffer(buffer, arraysize(buffer));
+    uint32_t value;
+    EXPECT_TRUE(bit_buffer.ReadBits(3, value));
+    EXPECT_TRUE(byte_alignment(&bit_buffer));
+    EXPECT_EQ(8, bit_buffer.RemainingBitCount());
+    // already aligned: reads nothing
+    EXPECT_TRUE(byte_alignment(&bit_buffer));
+    EXPECT_EQ(8, bit_buffer.RemainingBitCount());
+  }
+  // a non-zero bit
+  {
+    const uint8_t buffer[] = {0xa1};
+    BitBuffer bit_buffer(buffer, arraysize(buffer));
+    uint32_t value;
+    EXPECT_TRUE(bit_buffer.ReadBits(3, value));
+    EXPECT_FALSE(byte_alignment(&bit_buffer));
+  }
+}
+
+TEST_F(Av1CommonTest, TestDefaults) {
+  GmParamsArray gm_params = GetDefaultGmParams();
+  EXPECT_THAT(gm_params[LAST_FRAME],
+              ::testing::ElementsAreArray({0, 0, 1 << 16, 0, 0, 1 << 16}));
+  EXPECT_THAT(gm_params[ALTREF_FRAME],
+              ::testing::ElementsAreArray({0, 0, 1 << 16, 0, 0, 1 << 16}));
+  EXPECT_THAT(GetDefaultLoopFilterRefDeltas(),
+              ::testing::ElementsAreArray({1, 0, 0, 0, -1, 0, -1, -1}));
+}
+
 }  // namespace av1obu
