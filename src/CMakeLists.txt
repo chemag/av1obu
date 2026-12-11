@@ -26,6 +26,7 @@ add_library(av1obu
     av1_loop_filter_params_parser.cc
     av1_cdef_params_parser.cc
     av1_lr_params_parser.cc
+    av1_global_motion_params_parser.cc
     av1_frame_header_parser.cc
     av1_obu_parser.cc
     av1_ivf_parser.cc
