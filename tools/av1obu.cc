@@ -260,17 +260,27 @@ void dump_obu_csv(FILE* outfp, int obu_num, int frame_num,
   std::string frame_type = "";
   std::string show_existing_frame = "";
   std::string show_frame = "";
+  std::string frame_width = "";
+  std::string frame_height = "";
+  std::string refresh_frame_flags = "";
   if (obu.frame_header != nullptr) {
-    show_existing_frame = std::to_string(obu.frame_header->show_existing_frame);
-    if (obu.frame_header->IsFrameTypeKnown()) {
-      frame_type = av1obu::FrameTypeToString(obu.frame_header->frame_type);
-      show_frame = std::to_string(obu.frame_header->show_frame);
+    const auto& frame_header = *obu.frame_header;
+    show_existing_frame = std::to_string(frame_header.show_existing_frame);
+    if (frame_header.IsFrameTypeKnown()) {
+      frame_type = av1obu::FrameTypeToString(frame_header.frame_type);
+      show_frame = std::to_string(frame_header.show_frame);
+      // the frame size after superres (UpscaledWidth x FrameHeight)
+      frame_width = std::to_string(frame_header.UpscaledWidth);
+      frame_height = std::to_string(frame_header.FrameHeight);
+      refresh_frame_flags = std::to_string(frame_header.refresh_frame_flags);
     }
   }
-  fprintf(outfp, "%i,%i,%zu,%" PRIu32 ",%s,%zu,%s,%s,%s\n", obu_num, frame_num,
-          obu.offset, obu_type, av1obu::ObuTypeToString(obu_type).c_str(),
-          obu.length, frame_type.c_str(), show_existing_frame.c_str(),
-          show_frame.c_str());
+  fprintf(outfp, "%i,%i,%zu,%" PRIu32 ",%s,%zu,%s,%s,%s,%s,%s,%s\n", obu_num,
+          frame_num, obu.offset, obu_type,
+          av1obu::ObuTypeToString(obu_type).c_str(), obu.length,
+          frame_type.c_str(), show_existing_frame.c_str(), show_frame.c_str(),
+          frame_width.c_str(), frame_height.c_str(),
+          refresh_frame_flags.c_str());
 }
 }  // namespace
 #endif  // FDUMP_DEFINE
@@ -380,7 +390,8 @@ int main(int argc, char** argv) {
     // add a CSV header
     fprintf(outfp,
             "obu_num,frame_num,offset,obu_type,obu_type_str,obu_length_bytes,"
-            "frame_type,show_existing_frame,show_frame\n");
+            "frame_type,show_existing_frame,show_frame,frame_width,"
+            "frame_height,refresh_frame_flags\n");
   } else if (ivf_bitstream != nullptr) {
     ivf_bitstream->ivf->fdump(outfp, indent_level);
     fprintf(outfp, "\n");
