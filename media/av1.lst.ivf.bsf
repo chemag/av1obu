@@ -1,0 +1,270 @@
+ffmpeg version N-129364-gd57572b699 Copyright (c) 2000-2026 the FFmpeg developers
+  built with gcc 16 (GCC)
+  configuration: --enable-debug=3 --disable-stripping --disable-optimizations --extra-cflags='-fno-inline -g -O0 -fno-omit-frame-pointer' --enable-shared --enable-bzlib --enable-zlib --enable-openssl --enable-runtime-cpudetect --enable-gray --enable-gpl --enable-nonfree --enable-libzimg --enable-libx264 --enable-libx265 --enable-libtheora --enable-libvpx --enable-libaom --enable-libdav1d --enable-libopenh264 --enable-libkvazaar --enable-libvmaf --enable-libvorbis --enable-librubberband --enable-libmp3lame --enable-libass --enable-libspeex --enable-libvo-amrwbenc --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopus --enable-libsoxr --enable-libpulse --enable-libfreetype --enable-libharfbuzz --enable-libopenjpeg --enable-version3 --enable-libsvtav1 --enable-libvidstab --enable-frei0r --enable-libflite --enable-lcms2 --enable-libfdk-aac --enable-liblcevc-dec --enable-libxeve --enable-libxevd --enable-liboapv
+  libavutil      61. 21.102 / 61. 21.102
+  libavcodec     63. 28.100 / 63. 28.100
+  libavformat    63. 21.100 / 63. 21.100
+  libavdevice    63.  6.100 / 63.  6.100
+  libavfilter    12. 12.100 / 12. 12.100
+  libswscale     10.  6.100 / 10.  6.100
+  libswresample   7.  7.100 /  7.  7.100
+Input #0, ivf, from 'av1.lst.ivf':
+  Duration: 00:00:00.10, start: 0.033333, bitrate: 115 kb/s
+  Stream #0:0: Video: av1 (libdav1d) (Main) (AV01 / 0x31305641), yuv420p(tv), 128x128 [SAR 1:1 DAR 1:1], 30 tbr, 30 tbn, start 0.033333
+[trace_headers @ 0x1c71de80] Extradata
+[trace_headers @ 0x1c71de80] OBU header
+[trace_headers @ 0x1c71de80] 0           obu_forbidden_bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 1           obu_type                                                 0001 = 1
+[trace_headers @ 0x1c71de80] 5           obu_extension_flag                                          0 = 0
+[trace_headers @ 0x1c71de80] 6           obu_has_size_field                                          1 = 1
+[trace_headers @ 0x1c71de80] 7           obu_reserved_1bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 8           obu_size                                             00001010 = 10
+[trace_headers @ 0x1c71de80] Sequence Header
+[trace_headers @ 0x1c71de80] 16          seq_profile                                               000 = 0
+[trace_headers @ 0x1c71de80] 19          still_picture                                               0 = 0
+[trace_headers @ 0x1c71de80] 20          reduced_still_picture_header                                0 = 0
+[trace_headers @ 0x1c71de80] 21          timing_info_present_flag                                    0 = 0
+[trace_headers @ 0x1c71de80] 22          initial_display_delay_present_flag                          0 = 0
+[trace_headers @ 0x1c71de80] 23          operating_points_cnt_minus_1                            00000 = 0
+[trace_headers @ 0x1c71de80] 28          operating_point_idc[0]                           000000000000 = 0
+[trace_headers @ 0x1c71de80] 40          seq_level_idx[0]                                        00000 = 0
+[trace_headers @ 0x1c71de80] 45          frame_width_bits_minus_1                                 0110 = 6
+[trace_headers @ 0x1c71de80] 49          frame_height_bits_minus_1                                0110 = 6
+[trace_headers @ 0x1c71de80] 53          max_frame_width_minus_1                               1111111 = 127
+[trace_headers @ 0x1c71de80] 60          max_frame_height_minus_1                              1111111 = 127
+[trace_headers @ 0x1c71de80] 67          frame_id_numbers_present_flag                               0 = 0
+[trace_headers @ 0x1c71de80] 68          use_128x128_superblock                                      0 = 0
+[trace_headers @ 0x1c71de80] 69          enable_filter_intra                                         1 = 1
+[trace_headers @ 0x1c71de80] 70          enable_intra_edge_filter                                    1 = 1
+[trace_headers @ 0x1c71de80] 71          enable_interintra_compound                                  0 = 0
+[trace_headers @ 0x1c71de80] 72          enable_masked_compound                                      1 = 1
+[trace_headers @ 0x1c71de80] 73          enable_warped_motion                                        1 = 1
+[trace_headers @ 0x1c71de80] 74          enable_dual_filter                                          0 = 0
+[trace_headers @ 0x1c71de80] 75          enable_order_hint                                           1 = 1
+[trace_headers @ 0x1c71de80] 76          enable_jnt_comp                                             0 = 0
+[trace_headers @ 0x1c71de80] 77          enable_ref_frame_mvs                                        1 = 1
+[trace_headers @ 0x1c71de80] 78          seq_choose_screen_content_tools                             1 = 1
+[trace_headers @ 0x1c71de80] 79          seq_choose_integer_mv                                       1 = 1
+[trace_headers @ 0x1c71de80] 80          order_hint_bits_minus_1                                   110 = 6
+[trace_headers @ 0x1c71de80] 83          enable_superres                                             0 = 0
+[trace_headers @ 0x1c71de80] 84          enable_cdef                                                 1 = 1
+[trace_headers @ 0x1c71de80] 85          enable_restoration                                          1 = 1
+[trace_headers @ 0x1c71de80] 86          high_bitdepth                                               0 = 0
+[trace_headers @ 0x1c71de80] 87          mono_chrome                                                 0 = 0
+[trace_headers @ 0x1c71de80] 88          color_description_present_flag                              0 = 0
+[trace_headers @ 0x1c71de80] 89          color_range                                                 0 = 0
+[trace_headers @ 0x1c71de80] 90          chroma_sample_position                                     00 = 0
+[trace_headers @ 0x1c71de80] 92          separate_uv_delta_q                                         0 = 0
+[trace_headers @ 0x1c71de80] 93          film_grain_params_present                                   0 = 0
+[trace_headers @ 0x1c71de80] 94          trailing_one_bit                                            1 = 1
+[trace_headers @ 0x1c71de80] 95          trailing_zero_bit                                           0 = 0
+Stream mapping:
+  Stream #0:0 -> #0:0 (copy)
+Output #0, null, to 'pipe:':
+  Metadata:
+    encoder         : Lavf63.21.100
+  Stream #0:0: Video: av1 (Main) (AV01 / 0x31305641), yuv420p(tv), 128x128 [SAR 1:1 DAR 1:1], q=2-31, 30 tbr, 30 tbn
+Press [q] to stop, [?] for help
+[libdav1d @ 0x1c743080] Bitstream ended before any data in tile group (144 bits read).
+[libdav1d @ 0x1c743080] Failed to read unit 1 (type 6): Invalid data found when processing input.
+[libdav1d @ 0x1c743080] Failed to parse temporal unit.
+[trace_headers @ 0x1c71de80] Packet: 1327 bytes, key frame, pts 0, dts 0, duration 1.
+[trace_headers @ 0x1c71de80] OBU header
+[trace_headers @ 0x1c71de80] 0           obu_forbidden_bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 1           obu_type                                                 0010 = 2
+[trace_headers @ 0x1c71de80] 5           obu_extension_flag                                          0 = 0
+[trace_headers @ 0x1c71de80] 6           obu_has_size_field                                          1 = 1
+[trace_headers @ 0x1c71de80] 7           obu_reserved_1bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 8           obu_size                                             00000000 = 0
+[trace_headers @ 0x1c71de80] Temporal Delimiter
+[trace_headers @ 0x1c71de80] OBU header
+[trace_headers @ 0x1c71de80] 0           obu_forbidden_bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 1           obu_type                                                 0001 = 1
+[trace_headers @ 0x1c71de80] 5           obu_extension_flag                                          0 = 0
+[trace_headers @ 0x1c71de80] 6           obu_has_size_field                                          1 = 1
+[trace_headers @ 0x1c71de80] 7           obu_reserved_1bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 8           obu_size                                             00001010 = 10
+[trace_headers @ 0x1c71de80] Sequence Header
+[trace_headers @ 0x1c71de80] 16          seq_profile                                               000 = 0
+[trace_headers @ 0x1c71de80] 19          still_picture                                               0 = 0
+[trace_headers @ 0x1c71de80] 20          reduced_still_picture_header                                0 = 0
+[trace_headers @ 0x1c71de80] 21          timing_info_present_flag                                    0 = 0
+[trace_headers @ 0x1c71de80] 22          initial_display_delay_present_flag                          0 = 0
+[trace_headers @ 0x1c71de80] 23          operating_points_cnt_minus_1                            00000 = 0
+[trace_headers @ 0x1c71de80] 28          operating_point_idc[0]                           000000000000 = 0
+[trace_headers @ 0x1c71de80] 40          seq_level_idx[0]                                        00000 = 0
+[trace_headers @ 0x1c71de80] 45          frame_width_bits_minus_1                                 0110 = 6
+[trace_headers @ 0x1c71de80] 49          frame_height_bits_minus_1                                0110 = 6
+[trace_headers @ 0x1c71de80] 53          max_frame_width_minus_1                               1111111 = 127
+[trace_headers @ 0x1c71de80] 60          max_frame_height_minus_1                              1111111 = 127
+[trace_headers @ 0x1c71de80] 67          frame_id_numbers_present_flag                               0 = 0
+[trace_headers @ 0x1c71de80] 68          use_128x128_superblock                                      0 = 0
+[trace_headers @ 0x1c71de80] 69          enable_filter_intra                                         1 = 1
+[trace_headers @ 0x1c71de80] 70          enable_intra_edge_filter                                    1 = 1
+[trace_headers @ 0x1c71de80] 71          enable_interintra_compound                                  0 = 0
+[trace_headers @ 0x1c71de80] 72          enable_masked_compound                                      1 = 1
+[trace_headers @ 0x1c71de80] 73          enable_warped_motion                                        1 = 1
+[trace_headers @ 0x1c71de80] 74          enable_dual_filter                                          0 = 0
+[trace_headers @ 0x1c71de80] 75          enable_order_hint                                           1 = 1
+[trace_headers @ 0x1c71de80] 76          enable_jnt_comp                                             0 = 0
+[trace_headers @ 0x1c71de80] 77          enable_ref_frame_mvs                                        1 = 1
+[trace_headers @ 0x1c71de80] 78          seq_choose_screen_content_tools                             1 = 1
+[trace_headers @ 0x1c71de80] 79          seq_choose_integer_mv                                       1 = 1
+[trace_headers @ 0x1c71de80] 80          order_hint_bits_minus_1                                   110 = 6
+[trace_headers @ 0x1c71de80] 83          enable_superres                                             0 = 0
+[trace_headers @ 0x1c71de80] 84          enable_cdef                                                 1 = 1
+[trace_headers @ 0x1c71de80] 85          enable_restoration                                          1 = 1
+[trace_headers @ 0x1c71de80] 86          high_bitdepth                                               0 = 0
+[trace_headers @ 0x1c71de80] 87          mono_chrome                                                 0 = 0
+[trace_headers @ 0x1c71de80] 88          color_description_present_flag                              0 = 0
+[trace_headers @ 0x1c71de80] 89          color_range                                                 0 = 0
+[trace_headers @ 0x1c71de80] 90          chroma_sample_position                                     00 = 0
+[trace_headers @ 0x1c71de80] 92          separate_uv_delta_q                                         0 = 0
+[trace_headers @ 0x1c71de80] 93          film_grain_params_present                                   0 = 0
+[trace_headers @ 0x1c71de80] 94          trailing_one_bit                                            1 = 1
+[trace_headers @ 0x1c71de80] 95          trailing_zero_bit                                           0 = 0
+[trace_headers @ 0x1c71de80] OBU header
+[trace_headers @ 0x1c71de80] 0           obu_forbidden_bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 1           obu_type                                                 0110 = 6
+[trace_headers @ 0x1c71de80] 5           obu_extension_flag                                          0 = 0
+[trace_headers @ 0x1c71de80] 6           obu_has_size_field                                          1 = 1
+[trace_headers @ 0x1c71de80] 7           obu_reserved_1bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 8           obu_size                                     1001111000001010 = 1310
+[trace_headers @ 0x1c71de80] Frame Header
+[trace_headers @ 0x1c71de80] 24          show_existing_frame                                         0 = 0
+[trace_headers @ 0x1c71de80] 25          frame_type                                                 00 = 0
+[trace_headers @ 0x1c71de80] 27          show_frame                                                  1 = 1
+[trace_headers @ 0x1c71de80] 28          disable_cdf_update                                          0 = 0
+[trace_headers @ 0x1c71de80] 29          allow_screen_content_tools                                  1 = 1
+[trace_headers @ 0x1c71de80] 30          force_integer_mv                                            0 = 0
+[trace_headers @ 0x1c71de80] 31          frame_size_override_flag                                    0 = 0
+[trace_headers @ 0x1c71de80] 32          order_hint                                            0000000 = 0
+[trace_headers @ 0x1c71de80] 39          render_and_frame_size_different                             0 = 0
+[trace_headers @ 0x1c71de80] 40          allow_intrabc                                               0 = 0
+[trace_headers @ 0x1c71de80] 41          disable_frame_end_update_cdf                                1 = 1
+[trace_headers @ 0x1c71de80] 42          uniform_tile_spacing_flag                                   1 = 1
+[trace_headers @ 0x1c71de80] 43          tile_cols_log2                                              0 = 0
+[trace_headers @ 0x1c71de80] 44          tile_rows_log2                                              0 = 0
+[trace_headers @ 0x1c71de80] 45          base_q_idx                                           00001101 = 13
+[trace_headers @ 0x1c71de80] 53          delta_q_y_dc.delta_coded                                    0 = 0
+[trace_headers @ 0x1c71de80] 54          delta_q_u_dc.delta_coded                                    0 = 0
+[trace_headers @ 0x1c71de80] 55          delta_q_u_ac.delta_coded                                    0 = 0
+[trace_headers @ 0x1c71de80] 56          using_qmatrix                                               0 = 0
+[trace_headers @ 0x1c71de80] 57          segmentation_enabled                                        0 = 0
+[trace_headers @ 0x1c71de80] 58          delta_q_present                                             0 = 0
+[trace_headers @ 0x1c71de80] 59          loop_filter_level[0]                                   000000 = 0
+[trace_headers @ 0x1c71de80] 65          loop_filter_level[1]                                   000000 = 0
+[trace_headers @ 0x1c71de80] 71          loop_filter_sharpness                                     000 = 0
+[trace_headers @ 0x1c71de80] 74          loop_filter_delta_enabled                                   1 = 1
+[trace_headers @ 0x1c71de80] 75          loop_filter_delta_update                                    0 = 0
+[trace_headers @ 0x1c71de80] 76          cdef_damping_minus_3                                       00 = 0
+[trace_headers @ 0x1c71de80] 78          cdef_bits                                                  01 = 1
+[trace_headers @ 0x1c71de80] 80          cdef_y_pri_strength[0]                                   0000 = 0
+[trace_headers @ 0x1c71de80] 84          cdef_y_sec_strength[0]                                     00 = 0
+[trace_headers @ 0x1c71de80] 86          cdef_uv_pri_strength[0]                                  0010 = 2
+[trace_headers @ 0x1c71de80] 90          cdef_uv_sec_strength[0]                                    00 = 0
+[trace_headers @ 0x1c71de80] 92          cdef_y_pri_strength[1]                                   0000 = 0
+[trace_headers @ 0x1c71de80] 96          cdef_y_sec_strength[1]                                     00 = 0
+[trace_headers @ 0x1c71de80] 98          cdef_uv_pri_strength[1]                                  0000 = 0
+[trace_headers @ 0x1c71de80] 102         cdef_uv_sec_strength[1]                                    01 = 1
+[trace_headers @ 0x1c71de80] 104         lr_type[0]                                                 00 = 0
+[trace_headers @ 0x1c71de80] 106         lr_type[1]                                                 00 = 0
+[trace_headers @ 0x1c71de80] 108         lr_type[2]                                                 00 = 0
+[trace_headers @ 0x1c71de80] 110         tx_mode                                                     1 = 2
+[trace_headers @ 0x1c71de80] 111         reduced_tx_set                                              0 = 0
+[trace_headers @ 0x1c71de80] Tile Group
+[trace_headers @ 0x1c71de80] Packet: 20 bytes, pts 0, dts 0, duration 1.
+[trace_headers @ 0x1c71de80] OBU header
+[trace_headers @ 0x1c71de80] 0           obu_forbidden_bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 1           obu_type                                                 0010 = 2
+[trace_headers @ 0x1c71de80] 5           obu_extension_flag                                          0 = 0
+[trace_headers @ 0x1c71de80] 6           obu_has_size_field                                          1 = 1
+[trace_headers @ 0x1c71de80] 7           obu_reserved_1bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 8           obu_size                                             00000000 = 0
+[trace_headers @ 0x1c71de80] Temporal Delimiter
+[trace_headers @ 0x1c71de80] OBU header
+[trace_headers @ 0x1c71de80] 0           obu_forbidden_bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 1           obu_type                                                 0110 = 6
+[trace_headers @ 0x1c71de80] 5           obu_extension_flag                                          0 = 0
+[trace_headers @ 0x1c71de80] 6           obu_has_size_field                                          1 = 1
+[trace_headers @ 0x1c71de80] 7           obu_reserved_1bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 8           obu_size                                             00010000 = 16
+[trace_headers @ 0x1c71de80] Frame Header
+[trace_headers @ 0x1c71de80] 16          show_existing_frame                                         0 = 0
+[trace_headers @ 0x1c71de80] 17          frame_type                                                 01 = 1
+[trace_headers @ 0x1c71de80] 19          show_frame                                                  1 = 1
+[trace_headers @ 0x1c71de80] 20          error_resilient_mode                                        0 = 0
+[trace_headers @ 0x1c71de80] 21          disable_cdf_update                                          0 = 0
+[trace_headers @ 0x1c71de80] 22          allow_screen_content_tools                                  1 = 1
+[trace_headers @ 0x1c71de80] 23          force_integer_mv                                            0 = 0
+[trace_headers @ 0x1c71de80] 24          frame_size_override_flag                                    0 = 0
+[trace_headers @ 0x1c71de80] 25          order_hint                                            0000001 = 1
+[trace_headers @ 0x1c71de80] 32          primary_ref_frame                                         111 = 7
+[trace_headers @ 0x1c71de80] 35          refresh_frame_flags                                  00000000 = 0
+[trace_headers @ 0x1c71de80] 43          frame_refs_short_signaling                                  0 = 0
+[trace_headers @ 0x1c71de80] 44          ref_frame_idx[0]                                          000 = 0
+[trace_headers @ 0x1c71de80] 47          ref_frame_idx[1]                                          001 = 1
+[trace_headers @ 0x1c71de80] 50          ref_frame_idx[2]                                          010 = 2
+[trace_headers @ 0x1c71de80] 53          ref_frame_idx[3]                                          011 = 3
+[trace_headers @ 0x1c71de80] 56          ref_frame_idx[4]                                          100 = 4
+[trace_headers @ 0x1c71de80] 59          ref_frame_idx[5]                                          101 = 5
+[trace_headers @ 0x1c71de80] 62          ref_frame_idx[6]                                          110 = 6
+[trace_headers @ 0x1c71de80] 65          render_and_frame_size_different                             0 = 0
+[trace_headers @ 0x1c71de80] 66          allow_high_precision_mv                                     0 = 0
+[trace_headers @ 0x1c71de80] 67          is_filter_switchable                                        0 = 0
+[trace_headers @ 0x1c71de80] 68          interpolation_filter                                       00 = 0
+[trace_headers @ 0x1c71de80] 70          is_motion_mode_switchable                                   1 = 1
+[trace_headers @ 0x1c71de80] 71          use_ref_frame_mvs                                           0 = 0
+[trace_headers @ 0x1c71de80] 72          disable_frame_end_update_cdf                                1 = 1
+[trace_headers @ 0x1c71de80] 73          uniform_tile_spacing_flag                                   1 = 1
+[trace_headers @ 0x1c71de80] 74          tile_cols_log2                                              1 = 1
+[trace_headers @ 0x1c71de80] 75          tile_rows_log2                                              1 = 1
+[trace_headers @ 0x1c71de80] 76          context_update_tile_id                                     00 = 0
+[trace_headers @ 0x1c71de80] 78          tile_size_bytes_minus1                                     11 = 3
+[trace_headers @ 0x1c71de80] 80          base_q_idx                                           10010000 = 144
+[trace_headers @ 0x1c71de80] 88          delta_q_y_dc.delta_coded                                    0 = 0
+[trace_headers @ 0x1c71de80] 89          delta_q_u_dc.delta_coded                                    0 = 0
+[trace_headers @ 0x1c71de80] 90          delta_q_u_ac.delta_coded                                    0 = 0
+[trace_headers @ 0x1c71de80] 91          using_qmatrix                                               0 = 0
+[trace_headers @ 0x1c71de80] 92          segmentation_enabled                                        0 = 0
+[trace_headers @ 0x1c71de80] 93          delta_q_present                                             0 = 0
+[trace_headers @ 0x1c71de80] 94          loop_filter_level[0]                                   000000 = 0
+[trace_headers @ 0x1c71de80] 100         loop_filter_level[1]                                   000000 = 0
+[trace_headers @ 0x1c71de80] 106         loop_filter_sharpness                                     000 = 0
+[trace_headers @ 0x1c71de80] 109         loop_filter_delta_enabled                                   1 = 1
+[trace_headers @ 0x1c71de80] 110         loop_filter_delta_update                                    0 = 0
+[trace_headers @ 0x1c71de80] 111         cdef_damping_minus_3                                       00 = 0
+[trace_headers @ 0x1c71de80] 113         cdef_bits                                                  00 = 0
+[trace_headers @ 0x1c71de80] 115         cdef_y_pri_strength[0]                                   0000 = 0
+[trace_headers @ 0x1c71de80] 119         cdef_y_sec_strength[0]                                     00 = 0
+[trace_headers @ 0x1c71de80] 121         cdef_uv_pri_strength[0]                                  0000 = 0
+[trace_headers @ 0x1c71de80] 125         cdef_uv_sec_strength[0]                                    00 = 0
+[trace_headers @ 0x1c71de80] 127         lr_type[0]                                                 00 = 0
+[trace_headers @ 0x1c71de80] 129         lr_type[1]                                                 00 = 0
+[trace_headers @ 0x1c71de80] 131         lr_type[2]                                                 00 = 0
+[trace_headers @ 0x1c71de80] 133         tx_mode                                                     1 = 2
+[trace_headers @ 0x1c71de80] 134         reference_select                                            0 = 0
+[trace_headers @ 0x1c71de80] 135         allow_warped_motion                                         1 = 1
+[trace_headers @ 0x1c71de80] 136         reduced_tx_set                                              0 = 0
+[trace_headers @ 0x1c71de80] 137         is_global[1]                                                0 = 0
+[trace_headers @ 0x1c71de80] 138         is_global[2]                                                0 = 0
+[trace_headers @ 0x1c71de80] 139         is_global[3]                                                0 = 0
+[trace_headers @ 0x1c71de80] 140         is_global[4]                                                0 = 0
+[trace_headers @ 0x1c71de80] 141         is_global[5]                                                0 = 0
+[trace_headers @ 0x1c71de80] 142         is_global[6]                                                0 = 0
+[trace_headers @ 0x1c71de80] 143         is_global[7]                                                0 = 0
+[trace_headers @ 0x1c71de80] Bitstream ended before any data in tile group (144 bits read).
+[trace_headers @ 0x1c71de80] Failed to read unit 1 (type 6): Invalid data found when processing input.
+[vost#0:0/copy @ 0x1c71eb00] Error applying bitstream filters to a packet: Invalid data found when processing inputPacket: 23 bytes, pts 0, dts 0, duration 1.
+[trace_headers @ 0x1c71de80] OBU header
+[trace_headers @ 0x1c71de80] 0           obu_forbidden_bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 1           obu_type                                                 1000 = 8
+[trace_headers @ 0x1c71de80] 5           obu_extension_flag                                          0 = 0
+[trace_headers @ 0x1c71de80] 6           obu_has_size_field                                          1 = 1
+[trace_headers @ 0x1c71de80] 7           obu_reserved_1bit                                           0 = 0
+[trace_headers @ 0x1c71de80] 8           obu_size                     10010010100000001000000000000000 = 18
+[trace_headers @ 0x1c71de80] 40          output_frame_width_in_tiles_minus_1                  00000111 = 7
+[trace_headers @ 0x1c71de80] 48          output_frame_height_in_tiles_minus_1                 00000111 = 7
+[trace_headers @ 0x1c71de80] 56          tile_count_minus_1                           0000000000000001 = 1
+[out#0/null @ 0x1c71dd80] video:1KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=    2 fps=0.0 q=-1.0 Lsize=N/A time=00:00:00.03 bitrate=N/A speed=14.6x elapsed=0:00:00.00    
