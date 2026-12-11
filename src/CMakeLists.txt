@@ -23,6 +23,7 @@ add_library(av1obu
     av1_obu_parser.cc
     av1_ivf_parser.cc
     av1_bitstream_parser.cc
+    av1_configuration_box_parser.cc
 )
 
 target_include_directories(av1obu PUBLIC ../include/)
