@@ -13,6 +13,7 @@ add_library(av1obu
     rtc_common.cc
     av1_common.cc
     av1_utils.cc
+    av1_obu_header_parser.cc
 )
 
 target_include_directories(av1obu PUBLIC ../include/)
