@@ -38,6 +38,7 @@ libaom, aomenc, and SvtAv1EncApp).
 | `av1.sb128.ivf`          | aomenc       | 128x128 superblocks, lr, qmatrix, delta q                                     |
 | `av1.lossless.ivf`       | aomenc       | lossless (CodedLossless)                                                      |
 | `av1.frameparallel.ivf`  | aomenc       | no frame end CDF update                                                       |
+| `av1.chromadeltaq.ivf`   | aomenc       | chroma delta q                                                                |
 | `av1.filmgrain.ivf`      | aomenc       | film grain (test vector 1)                                                    |
 | `av1.filmgrain.svt.ivf`  | SVT-AV1      | film grain                                                                    |
 | `av1.metadata.ivf`       | ivf_utils.py | scalability and timecode metadata OBUs                                        |

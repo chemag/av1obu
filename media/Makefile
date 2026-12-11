@@ -32,6 +32,7 @@ IVF = \
     av1.sb128.ivf \
     av1.lossless.ivf \
     av1.frameparallel.ivf \
+    av1.chromadeltaq.ivf \
     av1.filmgrain.ivf \
     av1.filmgrain.svt.ivf \
     av1.metadata.ivf \
@@ -137,6 +138,12 @@ av1.lossless.ivf:
 	ffmpeg -loglevel error -y -f lavfi -i testsrc=size=176x144:rate=30 \
 	    -frames:v 3 -pix_fmt yuv420p -f yuv4mpegpipe - | \
 	    $(AOMENC) --cpu-used=8 --lossless=1 -o $@ -
+
+# quantization_params() with coded chroma delta q values
+av1.chromadeltaq.ivf:
+	ffmpeg -loglevel error -y -f lavfi -i testsrc=size=176x144:rate=30 \
+	    -frames:v 3 -pix_fmt yuv420p -f yuv4mpegpipe - | \
+	    $(AOMENC) --cpu-used=8 --enable-chroma-deltaq=1 -o $@ -
 
 # disable_frame_end_update_cdf
 av1.frameparallel.ivf:
