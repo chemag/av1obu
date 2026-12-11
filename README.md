@@ -22,25 +22,53 @@ The parser is based on the AV1 Bitstream & Decoding Process Specification
 (version 1.0.0 with Errata 1), and on the AV1 Codec ISO Media File Format
 Binding spec (for `av1C`).
 
-| Syntax structure                    | Spec section | Status            |
-|-------------------------------------|--------------|-------------------|
-| `obu_header()`, extension header    | 5.3.2, 5.3.3 | full              |
-| `open_bitstream_unit()`             | 5.3.1        | full              |
-| `sequence_header_obu()`             | 5.5.1        | full              |
-| `color_config()`                    | 5.5.2        | full              |
-| `timing_info()`                     | 5.5.3        | full              |
-| `decoder_model_info()`              | 5.5.4        | full              |
-| `operating_parameters_info()`       | 5.5.5        | full              |
-| `metadata_obu()`: HDR CLL, HDR MDCV | 5.8.2, 5.8.3 | full              |
-| `metadata_obu()`: ITU-T T.35        | 5.8.4        | country code only |
-| `uncompressed_header()`             | 5.9.2        | partial           |
-| `temporal_point_info()`             | 5.9.31       | full              |
-| `AV1CodecConfigurationRecord`       | ISOBMFF 2.3  | full              |
+| Syntax structure                             | Spec section     | Status                |
+|----------------------------------------------|------------------|-----------------------|
+| `obu_header()`, extension header             | 5.3.2, 5.3.3     | full                  |
+| `open_bitstream_unit()`                      | 5.3.1            | full                  |
+| `sequence_header_obu()`                      | 5.5.1            | full                  |
+| `color_config()`                             | 5.5.2            | full                  |
+| `timing_info()`                              | 5.5.3            | full                  |
+| `decoder_model_info()`                       | 5.5.4            | full                  |
+| `operating_parameters_info()`                | 5.5.5            | full                  |
+| `temporal_delimiter_obu()`                   | 5.6              | full                  |
+| `padding_obu()`                              | 5.7              | skipped               |
+| `metadata_obu()`: ITU-T T.35                 | 5.8.2            | country code only     |
+| `metadata_obu()`: HDR CLL, HDR MDCV          | 5.8.3, 5.8.4     | full                  |
+| `metadata_obu()`: scalability                | 5.8.5, 5.8.6     | full                  |
+| `metadata_obu()`: timecode                   | 5.8.7            | full                  |
+| `frame_header_obu()`, `frame_header_copy()`  | 5.9.1            | full                  |
+| `uncompressed_header()`                      | 5.9.2            | full                  |
+| `frame_size()`, `superres_params()`          | 5.9.5 to 5.9.9   | full                  |
+| `read_interpolation_filter()`                | 5.9.10           | full                  |
+| `loop_filter_params()`                       | 5.9.11           | full                  |
+| `quantization_params()`, `read_delta_q()`    | 5.9.12, 5.9.13   | full                  |
+| `segmentation_params()`                      | 5.9.14           | full                  |
+| `tile_info()`                                | 5.9.15, 5.9.16   | full                  |
+| `delta_q_params()`, `delta_lf_params()`      | 5.9.17, 5.9.18   | full                  |
+| `cdef_params()`                              | 5.9.19           | full                  |
+| `lr_params()`                                | 5.9.20           | full                  |
+| `read_tx_mode()` to `frame_reference_mode()` | 5.9.21 to 5.9.23 | full                  |
+| `global_motion_params()`                     | 5.9.24 to 5.9.29 | full                  |
+| `film_grain_params()`                        | 5.9.30           | full                  |
+| `temporal_point_info()`                      | 5.9.31           | full                  |
+| `frame_obu()`                                | 5.10             | full                  |
+| `tile_group_obu()`                           | 5.11.1           | header and tile sizes |
+| `tile_list_obu()`, `tile_list_entry()`       | 5.12.1, 5.12.2   | entry headers         |
+| `AV1CodecConfigurationRecord`                | ISOBMFF 2.3      | full                  |
 
-The frame header is currently parsed up to `primary_ref_frame`: that covers
-the frame type, the show/showable flags, the presentation time, the frame
-id, and the order hint. Tile data is not parsed (in the same way that
-h264nal and h265nal do not parse slice data).
+The frame header parsing keeps the reference frame state that the frame
+headers depend on, in `Av1BitstreamParserState`: the reference frame
+update and loading processes (Sections 7.20 and 7.21), `set_frame_refs()`
+(Section 7.8), `load_previous()`, `load_grain_params()`, and
+`show_existing_frame` (including the key frame refresh). Parsing an inter
+frame header on its own (with a fresh state) works only when the header
+does not depend on its references.
+
+Not parsed: the tile data (`decode_tile()`), the coded tile data of the
+tile list entries, the ITU-T T.35 payload, and the payload of unregistered
+metadata types. This is the same split as in h264nal and h265nal, which do
+not parse slice data.
 
 Input formats:
 
@@ -99,8 +127,9 @@ Some options:
 * `--no-as-one-line`: one field per line (the default is one OBU per line).
 * `--add-offset`, `--add-length`, `--add-parsed-length`: add OBU offsets
   (file offsets) and lengths.
-* `--dump-length`: dump one CSV line per OBU, including the frame type and
-  the show flags of frame OBUs.
+* `--dump-length`: dump one CSV line per OBU, including the frame type, the
+  show flags, the frame size (the upscaled width and the height), and
+  `refresh_frame_flags` of frame header OBUs.
 * `--av1c-file <file>`: parse an `av1C` payload first. Its sequence header
   is used to parse the frame headers of a stream that has none.
 * `--ivf`, `--obu`: force the input format.
@@ -121,8 +150,9 @@ There are 3 integration levels, like in h264nal:
 * `Av1ConfigurationBoxParser::ParseConfigurationBox()`: parse an `av1C`
   payload.
 
-An `Av1BitstreamParserState` keeps the active sequence header across calls,
-so that frame headers can be parsed.
+An `Av1BitstreamParserState` keeps the active sequence header and the
+reference frame state across calls, so that frame headers (and tile groups)
+can be parsed.
 
 ```
 av1obu::Av1BitstreamParserState state;
@@ -141,6 +171,12 @@ if (av1c != nullptr && state.sequence_header != nullptr) {
 Every parser has a unit test (`test/`), using byte buffers taken from real
 encodes (libaom, aomenc, and SVT-AV1) in `media/`, and cross-checked against
 `ffmpeg -bsf:v trace_headers` (the `.bsf` files in `media/`).
+
+`media/check_trace.py` checks the whole dump of every stream in `media/`
+against its trace, field by field: run `make check` in `media/` (set
+`AV1OBU` to the tool binary). Some syntax is in no stream that an encoder
+writes (scalability and timecode metadata): `media/ivf_utils.py` adds it to
+a stream, built from the spec syntax.
 
 The fuzzers (`fuzz/`) are auto-generated from the unit tests with
 `fuzz/converter.py` (run `make` in `fuzz/`): the code between the
