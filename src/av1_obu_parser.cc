@@ -19,6 +19,7 @@
 #include "av1_obu_header_parser.h"
 #include "av1_sequence_header_parser.h"
 #include "av1_tile_group_parser.h"
+#include "av1_tile_list_parser.h"
 
 namespace av1obu {
 
@@ -198,6 +199,11 @@ std::unique_ptr<Av1ObuParser::ObuState> Av1ObuParser::ParseObu(
       break;
     }
 
+    case OBU_TILE_LIST:
+      obu->tile_list = Av1TileListParser::ParseTileList(&payload_bit_buffer);
+      obu->payload_parsed = (obu->tile_list != nullptr);
+      break;
+
     case OBU_METADATA:
       obu->metadata = Av1MetadataParser::ParseMetadata(&payload_bit_buffer);
       obu->payload_parsed = (obu->metadata != nullptr);
@@ -213,8 +219,6 @@ std::unique_ptr<Av1ObuParser::ObuState> Av1ObuParser::ParseObu(
 
     case OBU_PADDING:
       // padding_obu(): obu_padding_length bytes, to be ignored
-    case OBU_TILE_LIST:
-      // tile data: not parsed, as h264nal/h265nal do not parse slice data
     default:
       // Section 6.2.2: "Reserved OBUs should be ignored by the decoder."
       obu->payload_parsed = true;
@@ -270,6 +274,11 @@ void Av1ObuParser::ObuState::fdump(FILE* outfp, int indent_level,
   if (tile_group != nullptr) {
     fdump_indent_level(outfp, indent_level);
     tile_group->fdump(outfp, indent_level);
+  }
+
+  if (tile_list != nullptr) {
+    fdump_indent_level(outfp, indent_level);
+    tile_list->fdump(outfp, indent_level);
   }
 
   if (metadata != nullptr) {

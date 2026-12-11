@@ -16,6 +16,7 @@
 #include "av1_obu_header_parser.h"
 #include "av1_sequence_header_parser.h"
 #include "av1_tile_group_parser.h"
+#include "av1_tile_list_parser.h"
 #include "rtc_common.h"
 
 namespace av1obu {
@@ -60,10 +61,12 @@ class Av1ObuParser {
     bool frame_header_copy = false;
     // tile group (OBU_TILE_GROUP and OBU_FRAME)
     std::unique_ptr<struct Av1TileGroupParser::TileGroupState> tile_group;
+    // tile list (OBU_TILE_LIST)
+    std::unique_ptr<struct Av1TileListParser::TileListState> tile_list;
     std::unique_ptr<struct Av1MetadataParser::MetadataState> metadata;
     // true if the payload syntax we parse for this obu_type was parsed:
     // empty payloads (temporal delimiter, padding) and payloads we do not
-    // parse (tile list, reserved) count as parsed
+    // parse (reserved) count as parsed
     bool payload_parsed = false;
   };
 
