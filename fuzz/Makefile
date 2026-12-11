@@ -11,7 +11,18 @@ FUZZERS = \
     av1_color_config_parser_fuzzer.cc \
     av1_sequence_header_parser_fuzzer.cc \
     av1_metadata_parser_fuzzer.cc \
+    av1_frame_size_parser_fuzzer.cc \
+    av1_tile_info_parser_fuzzer.cc \
+    av1_quantization_params_parser_fuzzer.cc \
+    av1_segmentation_params_parser_fuzzer.cc \
+    av1_loop_filter_params_parser_fuzzer.cc \
+    av1_cdef_params_parser_fuzzer.cc \
+    av1_lr_params_parser_fuzzer.cc \
+    av1_global_motion_params_parser_fuzzer.cc \
+    av1_film_grain_params_parser_fuzzer.cc \
     av1_frame_header_parser_fuzzer.cc \
+    av1_tile_group_parser_fuzzer.cc \
+    av1_tile_list_parser_fuzzer.cc \
     av1_obu_parser_fuzzer.cc \
     av1_ivf_parser_fuzzer.cc \
     av1_bitstream_parser_fuzzer.cc \
