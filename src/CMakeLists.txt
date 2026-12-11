@@ -29,6 +29,7 @@ add_library(av1obu
     av1_global_motion_params_parser.cc
     av1_film_grain_params_parser.cc
     av1_frame_header_parser.cc
+    av1_tile_group_parser.cc
     av1_obu_parser.cc
     av1_ivf_parser.cc
     av1_bitstream_parser.cc

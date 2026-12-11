@@ -8,9 +8,11 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <vector>
 
 #include "av1_common.h"
 #include "av1_film_grain_params_parser.h"
+#include "av1_frame_header_parser.h"
 #include "av1_sequence_header_parser.h"
 
 namespace av1obu {
@@ -69,6 +71,17 @@ class Av1BitstreamParserState {
   std::array<std::shared_ptr<Av1FilmGrainParamsParser::FilmGrainParamsState>,
              kNumRefFrames>
       RefGrainParams;
+
+  // frame header OBU state (Section 5.9.1, "General frame header OBU
+  // syntax"): SeenFrameHeader is 1 between a frame header and the last
+  // tile group of its frame, when a frame header OBU is a copy
+  // (frame_header_copy()) of the last one
+  uint32_t SeenFrameHeader = 0;
+  // the last frame header, and its bytes (header_size_bits bits)
+  std::shared_ptr<struct Av1FrameHeaderParser::FrameHeaderState> frame_header;
+  std::vector<uint8_t> frame_header_bytes;
+  // the next tile of the frame (Section 5.11.1)
+  uint32_t TileNum = 0;
 };
 
 }  // namespace av1obu

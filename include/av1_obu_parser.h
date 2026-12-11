@@ -15,6 +15,7 @@
 #include "av1_metadata_parser.h"
 #include "av1_obu_header_parser.h"
 #include "av1_sequence_header_parser.h"
+#include "av1_tile_group_parser.h"
 #include "rtc_common.h"
 
 namespace av1obu {
@@ -52,11 +53,17 @@ class Av1ObuParser {
     // payloads (at most one is set, depending on obu_type)
     std::shared_ptr<struct Av1SequenceHeaderParser::SequenceHeaderState>
         sequence_header;
-    std::unique_ptr<struct Av1FrameHeaderParser::FrameHeaderState> frame_header;
+    // frame header (OBU_FRAME_HEADER, OBU_REDUNDANT_FRAME_HEADER, and
+    // OBU_FRAME). A frame header OBU that is a copy of the previous one
+    // (frame_header_copy()) shares it, and sets frame_header_copy.
+    std::shared_ptr<struct Av1FrameHeaderParser::FrameHeaderState> frame_header;
+    bool frame_header_copy = false;
+    // tile group (OBU_TILE_GROUP and OBU_FRAME)
+    std::unique_ptr<struct Av1TileGroupParser::TileGroupState> tile_group;
     std::unique_ptr<struct Av1MetadataParser::MetadataState> metadata;
     // true if the payload syntax we parse for this obu_type was parsed:
     // empty payloads (temporal delimiter, padding) and payloads we do not
-    // parse (tile group, tile list, reserved) count as parsed
+    // parse (tile list, reserved) count as parsed
     bool payload_parsed = false;
   };
 
@@ -66,6 +73,11 @@ class Av1ObuParser {
       const uint8_t* data, size_t length,
       Av1BitstreamParserState* bitstream_parser_state,
       ParsingOptions parsing_options) noexcept;
+
+ private:
+  static bool ParseFrameObu(const uint8_t* payload, size_t payload_length,
+                            BitBuffer* bit_buffer, ObuState* obu,
+                            Av1BitstreamParserState* state) noexcept;
 };
 
 }  // namespace av1obu
