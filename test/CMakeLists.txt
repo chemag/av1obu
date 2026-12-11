@@ -1,0 +1,18 @@
+find_package(GTest REQUIRED)
+
+include_directories(PUBLIC ../src)
+
+# MacOS requirements
+include_directories(PUBLIC /usr/local/include)
+link_directories(/usr/local/lib)
+
+add_compile_definitions(FDUMP_DEFINE)
+
+function(add_av1obu_test TARGET)
+  add_executable(${TARGET} ${TARGET}.cc)
+  add_test(${TARGET} ${TARGET})
+  target_link_libraries(${TARGET} PUBLIC av1obu)
+  target_link_libraries(${TARGET} PUBLIC GTest::gtest GTest::gtest_main)
+endfunction()
+
+add_av1obu_test(av1_common_unittest)
