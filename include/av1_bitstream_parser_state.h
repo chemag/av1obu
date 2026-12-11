@@ -5,17 +5,25 @@
 
 #pragma once
 
+#include <array>
+#include <cstdint>
 #include <memory>
 
+#include "av1_common.h"
 #include "av1_sequence_header_parser.h"
 
 namespace av1obu {
 
 // The state that persists across OBUs in a bitstream: the active sequence
-// header, needed to parse frame headers.
+// header, needed to parse frame headers, and the reference frame state
+// that frame header parsing depends on.
 class Av1BitstreamParserState {
  public:
-  Av1BitstreamParserState() = default;
+  Av1BitstreamParserState() {
+    // never-written slots load the setup_past_independence() values
+    SavedGmParams.fill(GetDefaultGmParams());
+    SavedLoopFilterRefDeltas.fill(GetDefaultLoopFilterRefDeltas());
+  }
   ~Av1BitstreamParserState() = default;
   // disable copy ctor, move ctor, and copy&move assignments
   Av1BitstreamParserState(const Av1BitstreamParserState&) = delete;
@@ -26,6 +34,32 @@ class Av1BitstreamParserState {
   // the last sequence header seen (nullptr if none)
   std::shared_ptr<struct Av1SequenceHeaderParser::SequenceHeaderState>
       sequence_header;
+
+  // Reference frame state, one entry per reference slot (Section 7.20,
+  // "Reference frame update process", restricted to the values that header
+  // parsing needs: no frame store, motion vectors, segment ids, or CDFs).
+  std::array<uint32_t, kNumRefFrames> RefValid = {};
+  std::array<uint32_t, kNumRefFrames> RefFrameId = {};
+  std::array<uint32_t, kNumRefFrames> RefFrameType = {};
+  std::array<uint32_t, kNumRefFrames> RefOrderHint = {};
+  std::array<uint32_t, kNumRefFrames> RefUpscaledWidth = {};
+  std::array<uint32_t, kNumRefFrames> RefFrameWidth = {};
+  std::array<uint32_t, kNumRefFrames> RefFrameHeight = {};
+  std::array<uint32_t, kNumRefFrames> RefRenderWidth = {};
+  std::array<uint32_t, kNumRefFrames> RefRenderHeight = {};
+  std::array<uint32_t, kNumRefFrames> RefMiCols = {};
+  std::array<uint32_t, kNumRefFrames> RefMiRows = {};
+  // SavedOrderHints[i][LAST_FRAME..ALTREF_FRAME]
+  std::array<std::array<uint32_t, kTotalRefsPerFrame>, kNumRefFrames>
+      SavedOrderHints = {};
+  // save_loop_filter_params(), save_segmentation_params(), and
+  // SavedGmParams (Section 7.20)
+  std::array<GmParamsArray, kNumRefFrames> SavedGmParams;
+  std::array<LoopFilterRefDeltasArray, kNumRefFrames> SavedLoopFilterRefDeltas;
+  std::array<LoopFilterModeDeltasArray, kNumRefFrames>
+      SavedLoopFilterModeDeltas = {};
+  std::array<SegmentationFeatureArray, kNumRefFrames> SavedFeatureEnabled = {};
+  std::array<SegmentationFeatureArray, kNumRefFrames> SavedFeatureData = {};
 };
 
 }  // namespace av1obu
