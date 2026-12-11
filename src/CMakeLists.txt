@@ -20,6 +20,7 @@ add_library(av1obu
     av1_sequence_header_parser.cc
     av1_metadata_parser.cc
     av1_frame_header_parser.cc
+    av1_obu_parser.cc
 )
 
 target_include_directories(av1obu PUBLIC ../include/)
