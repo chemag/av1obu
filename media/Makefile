@@ -35,6 +35,7 @@ IVF = \
     av1.chromadeltaq.ivf \
     av1.filmgrain.ivf \
     av1.filmgrain.svt.ivf \
+    av1.filmgrain.table.ivf \
     av1.metadata.ivf \
     av1.lst.ivf
 
@@ -156,6 +157,11 @@ av1.filmgrain.ivf:
 av1.filmgrain.svt.ivf:
 	$(Y4M) | SvtAv1EncApp -i stdin --preset 12 --crf 50 --keyint 5 \
 	    --film-grain 8 -b $@
+
+# film grain from a table whose second entry does not update the params:
+# update_grain = 0, and film_grain_params_ref_idx (load_grain_params())
+av1.filmgrain.table.ivf: av1.filmgrain.table.txt
+	$(Y4M) | $(AOMENC) --cpu-used=8 --film-grain-table=$< -o $@ -
 
 # metadata_scalability() and metadata_timecode(), which no encoder writes:
 # built by ivf_utils.py, and inserted in the first 3 temporal units

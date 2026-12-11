@@ -10,6 +10,7 @@
 #include <memory>
 
 #include "av1_common.h"
+#include "av1_film_grain_params_parser.h"
 #include "av1_sequence_header_parser.h"
 
 namespace av1obu {
@@ -60,6 +61,11 @@ class Av1BitstreamParserState {
       SavedLoopFilterModeDeltas = {};
   std::array<SegmentationFeatureArray, kNumRefFrames> SavedFeatureEnabled = {};
   std::array<SegmentationFeatureArray, kNumRefFrames> SavedFeatureData = {};
+  // save_grain_params() (Section 7.20): the film grain params of the frame
+  // in each slot (nullptr for an empty slot)
+  std::array<std::shared_ptr<Av1FilmGrainParamsParser::FilmGrainParamsState>,
+             kNumRefFrames>
+      RefGrainParams;
 };
 
 }  // namespace av1obu
