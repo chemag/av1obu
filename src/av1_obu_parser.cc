@@ -48,7 +48,7 @@ bool Av1ObuParser::ParseFrameObu(const uint8_t* payload, size_t payload_length,
       identical = (payload[i] == bytes[i]);
     }
     if (identical && (bits % 8) != 0) {
-      uint8_t mask = static_cast<uint8_t>(0xff << (8 - (bits % 8)));
+      uint8_t mask = static_cast<uint8_t>(0xffU << (8U - (bits % 8U)));
       identical = ((payload[bits / 8] & mask) == (bytes[bits / 8] & mask));
     }
     if (!identical) {

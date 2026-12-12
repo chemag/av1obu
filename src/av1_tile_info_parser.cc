@@ -44,9 +44,9 @@ Av1TileInfoParser::ParseTileInfo(BitBuffer* bit_buffer, uint32_t mi_cols,
   tile_info->use_128x128_superblock = use_128x128_superblock;
 
   tile_info->sbCols =
-      use_128x128_superblock ? ((mi_cols + 31) >> 5) : ((mi_cols + 15) >> 4);
+      use_128x128_superblock ? ((mi_cols + 31) >> 5U) : ((mi_cols + 15) >> 4U);
   tile_info->sbRows =
-      use_128x128_superblock ? ((mi_rows + 31) >> 5) : ((mi_rows + 15) >> 4);
+      use_128x128_superblock ? ((mi_rows + 31) >> 5U) : ((mi_rows + 15) >> 4U);
   tile_info->sbShift = use_128x128_superblock ? 5 : 4;
   uint32_t sb_cols = tile_info->sbCols;
   uint32_t sb_rows = tile_info->sbRows;

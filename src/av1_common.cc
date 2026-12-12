@@ -92,8 +92,8 @@ std::string SeqLevelIdxToString(uint32_t seq_level_idx) {
   if (seq_level_idx > 23) {
     return "reserved";
   }
-  return std::to_string(2 + (seq_level_idx >> 2)) + "." +
-         std::to_string(seq_level_idx & 3);
+  return std::to_string(2 + (seq_level_idx >> 2U)) + "." +
+         std::to_string(seq_level_idx & 3U);
 }
 
 // Section 4.10.5 ("leb128()").
@@ -105,8 +105,8 @@ bool ReadLeb128(BitBuffer* bit_buffer, uint64_t& value) noexcept {
     if (!bit_buffer->ReadBits(8, leb128_byte)) {
       return false;
     }
-    value |= (static_cast<uint64_t>(leb128_byte & 0x7f) << (i * 7));
-    if (!(leb128_byte & 0x80)) {
+    value |= (static_cast<uint64_t>(leb128_byte & 0x7fU) << (i * 7));
+    if (!(leb128_byte & 0x80U)) {
       // Section 4.10.5: "It is a requirement of bitstream conformance that
       // the value returned from the leb128 parsing process is less than or
       // equal to (1 << 32) - 1."
@@ -182,10 +182,10 @@ bool ReadSu(BitBuffer* bit_buffer, size_t n, int32_t& value) noexcept {
   }
   // value = f(n); signMask = 1 << (n - 1);
   // if (value & signMask) value = value - 2 * signMask
-  int64_t sign_mask = static_cast<int64_t>(1) << (n - 1);
+  const uint64_t sign_mask = uint64_t{1} << (n - 1);
   int64_t svalue = static_cast<int64_t>(bits);
-  if (svalue & sign_mask) {
-    svalue -= 2 * sign_mask;
+  if ((bits & sign_mask) != 0) {
+    svalue -= 2 * static_cast<int64_t>(sign_mask);
   }
   value = static_cast<int32_t>(svalue);
   return true;
@@ -214,7 +214,7 @@ bool ReadNs(BitBuffer* bit_buffer, uint32_t n, uint32_t& value) noexcept {
     return false;
   }
   value =
-      static_cast<uint32_t>((static_cast<uint64_t>(v) << 1) - m + extra_bit);
+      static_cast<uint32_t>((static_cast<uint64_t>(v) << 1U) - m + extra_bit);
   return true;
 }
 
@@ -239,7 +239,7 @@ bool ReadLe(BitBuffer* bit_buffer, size_t n, uint64_t& value) noexcept {
 uint32_t FloorLog2(uint32_t x) noexcept {
   uint32_t s = 0;
   while (x > 1) {
-    x >>= 1;
+    x >>= 1U;
     s++;
   }
   return s;
@@ -264,7 +264,8 @@ GmParamsArray GetDefaultGmParams() noexcept {
   for (auto& params : gm_params) {
     for (uint32_t i = 0; i < kNumGmParams; i++) {
       // ( i % 3 == 2 ) ? 1 << WARPEDMODEL_PREC_BITS : 0
-      params[i] = (i % 3 == 2) ? (1 << kWarpedModelPrecBits) : 0;
+      params[i] =
+          (i % 3 == 2) ? static_cast<int32_t>(1U << kWarpedModelPrecBits) : 0;
     }
   }
   return gm_params;

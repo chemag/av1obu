@@ -16,14 +16,15 @@
 namespace av1obu {
 
 namespace {
-// inverse_recenter() (Section 5.9.29)
+// inverse_recenter() (Section 5.9.29). v is a decode_subexp() value, so
+// it is never negative, and v & 1 and v >> 1 are v % 2 and v / 2.
 int64_t InverseRecenter(int64_t r, int64_t v) {
   if (v > 2 * r) {
     return v;
-  } else if (v & 1) {
-    return r - ((v + 1) >> 1);
+  } else if (v % 2 != 0) {
+    return r - ((v + 1) / 2);
   } else {
-    return r + (v >> 1);
+    return r + (v / 2);
   }
 }
 
@@ -139,11 +140,17 @@ bool Av1GlobalMotionParamsParser::ReadGlobalParam(
     }
   }
   uint32_t prec_diff = kWarpedModelPrecBits - prec_bits;
-  int64_t round = (idx % 3) == 2 ? (1 << kWarpedModelPrecBits) : 0;
-  int64_t sub = (idx % 3) == 2 ? (1 << prec_bits) : 0;
-  int64_t mx = (1 << abs_bits);
+  int64_t round =
+      (idx % 3) == 2 ? static_cast<int64_t>(uint64_t{1} << kWarpedModelPrecBits)
+                     : 0;
+  int64_t sub =
+      (idx % 3) == 2 ? static_cast<int64_t>(uint64_t{1} << prec_bits) : 0;
+  int64_t mx = static_cast<int64_t>(uint64_t{1} << abs_bits);
   // r = (PrevGmParams[ref][idx] >> precDiff) - sub
+  // PrevGmParams can be negative, and the spec's >> is an arithmetic right
+  // shift, which is what >> does on a signed value here.
   int64_t r =
+      // NOLINTNEXTLINE(bugprone-signed-bitwise): arithmetic shift, as in spec
       (static_cast<int64_t>(gm->PrevGmParams[ref][idx]) >> prec_diff) - sub;
 
   // decode_signed_subexp_with_ref( low = -mx, high = mx + 1, r )
@@ -161,7 +168,7 @@ bool Av1GlobalMotionParamsParser::ReadGlobalParam(
   // gm_params[ref][idx] = (decode_signed_subexp_with_ref(...) << precDiff)
   //     + round
   // (a multiplication: x can be negative)
-  int64_t value = x * (static_cast<int64_t>(1) << prec_diff) + round;
+  int64_t value = x * static_cast<int64_t>(uint64_t{1} << prec_diff) + round;
   gm->gm_params[ref][idx] = static_cast<int32_t>(value);
   return true;
 }

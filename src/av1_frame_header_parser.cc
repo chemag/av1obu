@@ -29,7 +29,7 @@
 namespace av1obu {
 
 namespace {
-const uint32_t kAllFrames = (1 << kNumRefFrames) - 1;
+const uint32_t kAllFrames = (1U << kNumRefFrames) - 1U;
 
 // get_relative_dist() (Section 5.9.3)
 int32_t GetRelativeDist(uint32_t enable_order_hint, uint32_t order_hint_bits,
@@ -37,10 +37,13 @@ int32_t GetRelativeDist(uint32_t enable_order_hint, uint32_t order_hint_bits,
   if (!enable_order_hint || order_hint_bits == 0) {
     return 0;
   }
-  int32_t diff = static_cast<int32_t>(a) - static_cast<int32_t>(b);
-  int32_t m = 1 << (order_hint_bits - 1);
-  diff = (diff & (m - 1)) - (diff & m);
-  return diff;
+  // diff = a - b; m = 1 << (OrderHintBits - 1);
+  // diff = (diff & (m - 1)) - (diff & m)
+  // The masks are taken on the two's complement bits of a - b, which are
+  // the same in uint32_t (a and b are order hints, at most 8 bits).
+  uint32_t diff = a - b;
+  uint32_t m = 1U << (order_hint_bits - 1);
+  return static_cast<int32_t>(diff & (m - 1U)) - static_cast<int32_t>(diff & m);
 }
 }  // namespace
 
@@ -367,8 +370,8 @@ Av1FrameHeaderParser::ParseFrameHeaderInternal(
         if (op_num < seq->decoder_model_present_for_this_op.size() &&
             seq->decoder_model_present_for_this_op[op_num]) {
           uint32_t op_pt_idc = seq->operating_point_idc[op_num];
-          uint32_t in_temporal_layer = (op_pt_idc >> temporal_id) & 1;
-          uint32_t in_spatial_layer = (op_pt_idc >> (spatial_id + 8)) & 1;
+          uint32_t in_temporal_layer = (op_pt_idc >> temporal_id) & 1U;
+          uint32_t in_spatial_layer = (op_pt_idc >> (spatial_id + 8U)) & 1U;
           if (op_pt_idc == 0 || (in_temporal_layer && in_spatial_layer)) {
             // buffer_removal_time[opNum]  f(n)
             size_t n =
@@ -803,7 +806,7 @@ void Av1FrameHeaderParser::SetFrameRefs(
   used_frame[fh->last_frame_idx] = true;
   used_frame[fh->gold_frame_idx] = true;
 
-  int32_t cur_frame_hint = 1 << (fh->OrderHintBits - 1);
+  int32_t cur_frame_hint = static_cast<int32_t>(1U << (fh->OrderHintBits - 1));
   int32_t shifted_order_hints[kNumRefFrames];
   for (uint32_t i = 0; i < kNumRefFrames; i++) {
     shifted_order_hints[i] =
@@ -970,7 +973,7 @@ void Av1FrameHeaderParser::UpdateReferenceFrames(
     // process saves it into every slot (refresh_frame_flags is allFrames)
     uint32_t idx = fh->frame_to_show_map_idx;
     for (uint32_t i = 0; i < kNumRefFrames; i++) {
-      if (i == idx || !((fh->refresh_frame_flags >> i) & 1)) {
+      if (i == idx || !((fh->refresh_frame_flags >> i) & 1U)) {
         continue;
       }
       state->RefValid[i] = 1;
@@ -1000,7 +1003,7 @@ void Av1FrameHeaderParser::UpdateReferenceFrames(
   }
 
   for (uint32_t i = 0; i < kNumRefFrames; i++) {
-    if (!((fh->refresh_frame_flags >> i) & 1)) {
+    if (!((fh->refresh_frame_flags >> i) & 1U)) {
       continue;
     }
     state->RefValid[i] = 1;

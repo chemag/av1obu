@@ -212,8 +212,8 @@ bool Av1FrameSizeParser::ParseSuperresParams(
 
 void Av1FrameSizeParser::ComputeImageSize(FrameSizeState* frame_size) noexcept {
   // Section 5.9.9 ("Compute image size function").
-  frame_size->MiCols = 2 * ((frame_size->FrameWidth + 7) >> 3);
-  frame_size->MiRows = 2 * ((frame_size->FrameHeight + 7) >> 3);
+  frame_size->MiCols = 2 * ((frame_size->FrameWidth + 7) >> 3U);
+  frame_size->MiRows = 2 * ((frame_size->FrameHeight + 7) >> 3U);
 }
 
 bool Av1FrameSizeParser::ParseRenderSize(BitBuffer* bit_buffer,
