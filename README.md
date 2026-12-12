@@ -15,6 +15,12 @@ anybody else) the AV1 codec-level information that lives in the bitstream,
 and not in the container: colorimetry, bit depth, chroma format, profile and
 level, timing info, and per-frame type information.
 
+Similar projects include [h264nal](https://github.com/chemag/h264nal),
+[h265nal](https://github.com/chemag/h265nal),
+[h266nal](https://github.com/chemag/h266nal),
+[vp9hdr](https://github.com/chemag/vp9hdr), and
+[av2obu](https://github.com/chemag/av2obu).
+
 
 # 1. Supported Syntax
 
