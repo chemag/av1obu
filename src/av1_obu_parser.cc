@@ -10,6 +10,7 @@
 #include <cinttypes>
 #include <cstdint>
 #include <memory>
+#include <utility>
 #include <vector>
 
 #include "av1_bitstream_parser_state.h"
@@ -172,7 +173,7 @@ std::unique_ptr<Av1ObuParser::ObuState> Av1ObuParser::ParseObu(
         obu->sequence_header = sequence_header;
         obu->payload_parsed = true;
         if (bitstream_parser_state != nullptr) {
-          bitstream_parser_state->sequence_header = sequence_header;
+          bitstream_parser_state->sequence_header = std::move(sequence_header);
         }
       }
       break;
