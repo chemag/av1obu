@@ -147,24 +147,24 @@ void Av1QuantizationParamsParser::QuantizationParamsState::fdump(
   fdump_indent_level(outfp, indent_level);
   fprintf(outfp, "base_q_idx: %" PRIu32, base_q_idx);
 
-  // read_delta_q() pairs
+  // read_delta_q() pairs (the pointers first, so that the struct packs)
   struct {
-    bool present;
     const char* coded_name;
-    uint32_t coded;
     const char* value_name;
+    uint32_t coded;
     int32_t value;
+    bool present;
   } deltas[] = {
-      {true, "delta_coded_y_dc", delta_coded_y_dc, "delta_q_y_dc",
-       delta_q_y_dc},
-      {NumPlanes > 1, "delta_coded_u_dc", delta_coded_u_dc, "delta_q_u_dc",
-       delta_q_u_dc},
-      {NumPlanes > 1, "delta_coded_u_ac", delta_coded_u_ac, "delta_q_u_ac",
-       delta_q_u_ac},
-      {NumPlanes > 1 && diff_uv_delta, "delta_coded_v_dc", delta_coded_v_dc,
-       "delta_q_v_dc", delta_q_v_dc},
-      {NumPlanes > 1 && diff_uv_delta, "delta_coded_v_ac", delta_coded_v_ac,
-       "delta_q_v_ac", delta_q_v_ac},
+      {"delta_coded_y_dc", "delta_q_y_dc", delta_coded_y_dc, delta_q_y_dc,
+       true},
+      {"delta_coded_u_dc", "delta_q_u_dc", delta_coded_u_dc, delta_q_u_dc,
+       NumPlanes > 1},
+      {"delta_coded_u_ac", "delta_q_u_ac", delta_coded_u_ac, delta_q_u_ac,
+       NumPlanes > 1},
+      {"delta_coded_v_dc", "delta_q_v_dc", delta_coded_v_dc, delta_q_v_dc,
+       NumPlanes > 1 && diff_uv_delta},
+      {"delta_coded_v_ac", "delta_q_v_ac", delta_coded_v_ac, delta_q_v_ac,
+       NumPlanes > 1 && diff_uv_delta},
   };
   for (size_t i = 0; i < sizeof(deltas) / sizeof(deltas[0]); i++) {
     if (i == 1 && NumPlanes > 1 && separate_uv_delta_q) {
