@@ -206,6 +206,14 @@ class Av1FrameHeaderParser {
       BitBuffer* bit_buffer, Av1BitstreamParserState* bitstream_parser_state,
       uint32_t temporal_id, uint32_t spatial_id) noexcept;
 
+  // get_relative_dist() (Section 5.9.3): the signed distance from order
+  // hint b to order hint a, in [-(1 << (OrderHintBits - 1)),
+  // (1 << (OrderHintBits - 1)) - 1]. 0 when enable_order_hint is 0.
+  // order_hint_bits is OrderHintBits (at most 8).
+  static int32_t GetRelativeDist(uint32_t enable_order_hint,
+                                 uint32_t order_hint_bits, uint32_t a,
+                                 uint32_t b) noexcept;
+
  private:
   static std::unique_ptr<FrameHeaderState> ParseFrameHeaderInternal(
       BitBuffer* bit_buffer,

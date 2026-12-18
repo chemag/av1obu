@@ -500,4 +500,106 @@ TEST_F(Av1FrameHeaderParserTest, TestTruncated) {
                   buffer, arraysize(buffer), sequence_header.get()) == nullptr);
 }
 
+namespace {
+// get_relative_dist() exactly as Section 5.9.3 writes it, in signed
+// arithmetic wide enough that nothing wraps
+int64_t SpecGetRelativeDist(int64_t enable_order_hint, int64_t OrderHintBits,
+                            int64_t a, int64_t b) {
+  if (!enable_order_hint) {
+    return 0;
+  }
+  int64_t diff = a - b;
+  int64_t m = int64_t{1} << (OrderHintBits - 1);
+  diff = (diff & (m - 1)) - (diff & m);
+  return diff;
+}
+}  // namespace
+
+TEST_F(Av1FrameHeaderParserTest, TestGetRelativeDistExhaustive) {
+  // every order hint pair, for every OrderHintBits (Section 5.5.1: 1 to 8
+  // when enable_order_hint is 1)
+  for (uint32_t bits = 1; bits <= 8; bits++) {
+    const int64_t m = int64_t{1} << (bits - 1);
+    for (uint32_t a = 0; a <= 255; a++) {
+      for (uint32_t b = 0; b <= 255; b++) {
+        const int32_t dist =
+            Av1FrameHeaderParser::GetRelativeDist(1, bits, a, b);
+        ASSERT_EQ(SpecGetRelativeDist(1, bits, a, b), dist)
+            << "OrderHintBits " << bits << " a " << a << " b " << b;
+        // the same, without the masks: the one value in [-m, m) congruent
+        // to a - b modulo 2 * m
+        ASSERT_GE(dist, -m);
+        ASSERT_LT(dist, m);
+        ASSERT_EQ(0,
+                  (static_cast<int64_t>(a) - static_cast<int64_t>(b) - dist) %
+                      (2 * m));
+      }
+    }
+  }
+  // enable_order_hint 0 (and then OrderHintBits 0) always gives 0
+  for (uint32_t a = 0; a <= 255; a++) {
+    for (uint32_t b = 0; b <= 255; b++) {
+      ASSERT_EQ(0, Av1FrameHeaderParser::GetRelativeDist(0, 0, a, b));
+      ASSERT_EQ(0, Av1FrameHeaderParser::GetRelativeDist(0, 7, a, b));
+    }
+  }
+  // hints far apart, and wrapped around
+  EXPECT_EQ(-2, Av1FrameHeaderParser::GetRelativeDist(1, 7, 0, 2));
+  EXPECT_EQ(2, Av1FrameHeaderParser::GetRelativeDist(1, 7, 1, 127));
+  EXPECT_EQ(-64, Av1FrameHeaderParser::GetRelativeDist(1, 7, 0, 64));
+  EXPECT_EQ(63, Av1FrameHeaderParser::GetRelativeDist(1, 7, 127, 64));
+}
+
+TEST_F(Av1FrameHeaderParserTest, TestShortSignalingFreshState) {
+  // a fuzzer input (av1_frame_header_parser_fuzzer, round 2), padded with 5
+  // zero bytes so that the rest of the header parses: an inter frame with
+  // frame_refs_short_signaling, parsed with a fresh state. set_frame_refs()
+  // (Section 7.8) calls get_relative_dist() with every RefOrderHint[] 0,
+  // lower than OrderHint, where the subtraction used to wrap in uint32_t
+  // (UBSan unsigned-integer-overflow).
+  // fuzzer::conv: data
+  const uint8_t buffer[] = {
+      // clang-format off
+      0x2b, 0x3d, 0x00, 0x07, 0x00, 0x00, 0x00, 0x00,
+      0x00, 0x00
+      // clang-format on
+  };
+
+  // fuzzer::conv: begin
+  // sequence_header_obu payload (aomenc --timing-info=model, 176x144)
+  const uint8_t sequence_header_buffer[] = {
+      // clang-format off
+      0x04, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00,
+      0x79, 0x78, 0x00, 0x00, 0x00, 0x0a, 0x53, 0x00,
+      0x00, 0x03, 0x5f, 0x91, 0x5f, 0x90, 0xbb, 0xbd,
+      0x7c, 0x79, 0xb5, 0xf3, 0x00, 0x80
+      // clang-format on
+  };
+  auto sequence_header = Av1SequenceHeaderParser::ParseSequenceHeader(
+      sequence_header_buffer, sizeof(sequence_header_buffer));
+  auto frame_header = Av1FrameHeaderParser::ParseFrameHeader(
+      buffer, arraysize(buffer), sequence_header.get());
+  // fuzzer::conv: end
+
+  ASSERT_TRUE(sequence_header != nullptr);
+  EXPECT_EQ(7, sequence_header->OrderHintBits);
+  ASSERT_TRUE(frame_header != nullptr);
+
+  EXPECT_EQ(INTER_FRAME, frame_header->frame_type);
+  EXPECT_EQ(122, frame_header->order_hint);
+  EXPECT_EQ(1, frame_header->frame_refs_short_signaling);
+  EXPECT_EQ(6, frame_header->last_frame_idx);
+  EXPECT_EQ(0, frame_header->gold_frame_idx);
+  // get_relative_dist(0, 122) with 7 bits is 6: every slot is a backward
+  // reference (shiftedOrderHints[] 64 + 6). ALTREF is the latest (the last
+  // of the equal hints, slot 7), BWDREF and ALTREF2 the earliest unused
+  // ones (slots 1 and 2), and LAST2 and LAST3, with no forward reference,
+  // the earliest of all (slot 0).
+  EXPECT_THAT(frame_header->ref_frame_idx,
+              ::testing::ElementsAreArray({6, 0, 0, 0, 1, 2, 7}));
+  EXPECT_THAT(frame_header->RefFrameSignBias,
+              ::testing::ElementsAreArray({0, 1, 1, 1, 1, 1, 1, 1}));
+  EXPECT_EQ(77, frame_header->header_size_bits);
+}
+
 }  // namespace av1obu

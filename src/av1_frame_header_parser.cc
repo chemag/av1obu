@@ -30,22 +30,30 @@ namespace av1obu {
 
 namespace {
 const uint32_t kAllFrames = (1U << kNumRefFrames) - 1U;
+}  // namespace
 
 // get_relative_dist() (Section 5.9.3)
-int32_t GetRelativeDist(uint32_t enable_order_hint, uint32_t order_hint_bits,
-                        uint32_t a, uint32_t b) {
+int32_t Av1FrameHeaderParser::GetRelativeDist(uint32_t enable_order_hint,
+                                              uint32_t order_hint_bits,
+                                              uint32_t a, uint32_t b) noexcept {
   if (!enable_order_hint || order_hint_bits == 0) {
     return 0;
   }
   // diff = a - b; m = 1 << (OrderHintBits - 1);
   // diff = (diff & (m - 1)) - (diff & m)
-  // The masks are taken on the two's complement bits of a - b, which are
-  // the same in uint32_t (a and b are order hints, at most 8 bits).
-  uint32_t diff = a - b;
-  uint32_t m = 1U << (order_hint_bits - 1);
-  return static_cast<int32_t>(diff & (m - 1U)) - static_cast<int32_t>(diff & m);
+  // The spec subtracts in signed arithmetic, and masks the two's complement
+  // bits of the (possibly negative) difference. Subtract in int64_t, which
+  // holds the difference of any 2 uint32_t values, then take its low 32 bits
+  // through an explicit (modular) cast, and mask those: no unsigned
+  // subtraction wraps. The masks keep at most the low 8 bits (a and b are
+  // order hints, OrderHintBits is at most 8), which are the same in any
+  // two's complement width.
+  const int64_t diff = static_cast<int64_t>(a) - static_cast<int64_t>(b);
+  const uint32_t diff_bits = static_cast<uint32_t>(diff);
+  const uint32_t m = 1U << (order_hint_bits - 1);
+  return static_cast<int32_t>(diff_bits & (m - 1U)) -
+         static_cast<int32_t>(diff_bits & m);
 }
-}  // namespace
 
 // Parse the frame header from the supplied buffer (fresh state).
 std::unique_ptr<Av1FrameHeaderParser::FrameHeaderState>
